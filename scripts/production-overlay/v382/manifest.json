@@ -1,0 +1,33 @@
+{
+  "version": "3.8.2",
+  "gitBase": "5382eece00ce46002e06d805fdfa2d3512779212",
+  "productionBaseRevision": "corporate-site-00070-kic",
+  "productionBaseImage": "asia-northeast1-docker.pkg.dev/atlib-corporate-site/cloud-run-source-deploy/corporate-site-recruit-overlay@sha256:f6c78808fcbc36dabaf6e3b43892e5c2e9b47dd4db16edc143462741d03095ed",
+  "v38Image": "asia-northeast1-docker.pkg.dev/atlib-corporate-site/cloud-run-source-deploy/corporate-site-recruit-overlay@sha256:2ea0fed9c7b060cfe92060a7c2616a825e71b2ca9829cf8c4f30cd3faa79f339",
+  "v381Image": "asia-northeast1-docker.pkg.dev/atlib-corporate-site/cloud-run-source-deploy/corporate-site-recruit-overlay@sha256:d64180b47d7e8bc82cd16dd38261e5bbe6e5b189b16a8a5dde005ca13f628a78",
+  "candidateImage": "asia-northeast1-docker.pkg.dev/atlib-corporate-site/cloud-run-source-deploy/corporate-site-recruit-overlay@sha256:09f17b72a92e906d7a0770f0103659de1abea02d080b000e306e2ca8340311e4",
+  "stagingRevision": "corporate-site-staging-00048-sov",
+  "buildId": "39823690-e7a8-4c07-8a47-6d4ea601fe5e",
+  "scanId": "projects/atlib-corporate-site/locations/asia/scans/39957e48-4ff6-4e41-b113-142d7a226f17",
+  "packages": {
+    "busybox": "1.37.0-r32",
+    "busybox-binsh": "1.37.0-r32",
+    "ssl_client": "1.37.0-r32",
+    "openssl": "3.5.9-r2",
+    "libcrypto3": "3.5.9-r2",
+    "libssl3": "3.5.9-r2"
+  },
+  "publicFiles": {
+    "public/guide/index.html": "184b688d88fe72a2a267971dc5611bfb1033577654e72ecafd857472da60f6c8",
+    "public/css/service-guide-v38.css": "50dede191a5190cd5614102a5624f0a6a6148d8d5511786a65ca20024398e490",
+    "public/images/service-refresh/guide-hero-v382.webp": "68c211bc1d7bc026faba8a3d652b34758ef59b38858abd19cd13d8d54a9569d1"
+  },
+  "recipeFiles": {
+    "scripts/production-overlay/v382/v38.Dockerfile": "4d75024c033eca1745a2b9d8b4b3aecefb63aca0b4ec97e6b92c66ad22d3d3c6",
+    "scripts/production-overlay/v382/v381.Dockerfile": "3c89d21812b9d6fe71f4914ddf92ae3cebff24596981bbd98550b694152b1d93",
+    "scripts/production-overlay/v382/v382.Dockerfile": "8c90da0573200f6112bd488ad9c2bcd7fcd7cf5b17d1ba58e274aeca53aaf839",
+    "scripts/production-overlay/v382/guide-v38.html": "4fefb9b2b6e8ec4b4deaa3d3684206dd8d6e0460cc5cff058d39f0b472a1c5e6",
+    "scripts/production-overlay/v382/manifest-v38.json": "c277d70731ae06dc61d34d28a4d09bdd2ee8fd8e2e591cdf5b84d579867ab424",
+    "scripts/production-overlay/v382/manifest-v382.json": "3e73564bbd4bd589ee94ed971f6151f9f8cdd4f0bb5e908e4c82f61bb2c84120"
+  }
+}

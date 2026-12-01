@@ -1,0 +1,14 @@
+{
+  "refreshVersion": "3.8",
+  "baseImage": "asia-northeast1-docker.pkg.dev/atlib-corporate-site/cloud-run-source-deploy/corporate-site-recruit-overlay@sha256:f6c78808fcbc36dabaf6e3b43892e5c2e9b47dd4db16edc143462741d03095ed",
+  "gitHead": "5382eece00ce46002e06d805fdfa2d3512779212",
+  "oldGuideSha256": "907ca01ac480ea6966458a1fd5b95734d598b41c895aee85000fcacbdda10027",
+  "allowedFiles": [
+    "public/guide/index.html",
+    "public/css/service-guide-v38.css"
+  ],
+  "files": {
+    "public/guide/index.html": "4fefb9b2b6e8ec4b4deaa3d3684206dd8d6e0460cc5cff058d39f0b472a1c5e6",
+    "public/css/service-guide-v38.css": "50dede191a5190cd5614102a5624f0a6a6148d8d5511786a65ca20024398e490"
+  }
+}
