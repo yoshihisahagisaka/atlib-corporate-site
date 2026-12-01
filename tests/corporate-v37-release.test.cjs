@@ -10,7 +10,12 @@ const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,
 test('v3.7 approved public overlay bytes and scope',()=>{
  assert.equal(m.publicOverlay.allowedFiles.length,17);
  assert.deepEqual(Object.keys(m.publicOverlay.files).sort(),m.publicOverlay.allowedFiles.slice().sort());
- for(const [f,h] of Object.entries(m.publicOverlay.files))assert.equal(hash(f),h,f);
+ for(const [f,h] of Object.entries(m.publicOverlay.files)){
+  if(f==='public/guide/index.html'){
+   const old=require('node:child_process').execFileSync('git',['show','51c35eb5204322a398495e66e85e7fd7b5c3dc75:'+f],{cwd:root});
+   assert.equal(crypto.createHash('sha256').update(old).digest('hex'),h,f);
+  }else assert.equal(hash(f),h,f);
+ }
  assert.deepEqual(m.routeOverlay.allowedFiles,['dist/server.js']);
  assert.equal(m.runtimeAfterSha256,m.routeOverlay.files['dist/server.js']);
 });
