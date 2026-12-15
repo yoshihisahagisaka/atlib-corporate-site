@@ -64,6 +64,8 @@ test('service host serves only the approved KAIZEN services with SEO and securit
     assert.match(lp.headers['content-security-policy'],/connect-src 'self' https:\/\/sales\.atlib\.jp/);
     const check=await request('/business-web/self-check/','service.atlib.jp');
     assert.equal(check.status,200);
+    assert.equal(check.headers['x-robots-tag'],undefined);
+    assert.match(check.body, /name="robots" content="index,follow,max-image-preview:large"/);
     assert.match(check.body, /id="diagnosis-guide"/);
     assert.match(check.body, /id="diagnosis-shell" hidden/);
     assert.equal((check.body.match(/data-start-diagnosis=/g)||[]).length,2);
@@ -134,6 +136,9 @@ test('service host serves only the approved KAIZEN services with SEO and securit
     const taggedPreview=await request('/it-management-kaizen/','preview-candidate.a.run.app');
     assert.equal(taggedPreview.status,200);
     assert.equal(taggedPreview.headers['x-robots-tag'],'noindex, nofollow');
+    const checkPreview=await request('/business-web/self-check/','preview-candidate.a.run.app');
+    assert.equal(checkPreview.status,200);
+    assert.equal(checkPreview.headers['x-robots-tag'],'noindex, nofollow');
     const policy=await request('/privacy-policy/','service.atlib.jp');
     assert.equal(policy.status,302);
     assert.equal(policy.headers.location,'https://www.atlib.jp/privacy-policy/');
