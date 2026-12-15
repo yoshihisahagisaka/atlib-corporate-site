@@ -1,0 +1,12 @@
+# Reuse the successful guide image; no application or dependency rebuild.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+ARG BASE_IMAGE
+ARG SOURCE_REVISION
+# No USER/ENV/ENTRYPOINT/CMD/WORKDIR change. The exact base must already run as root for apk.
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION \
+      com.atlib.security.parent="sha256:d308cd76e3f1ff54552e28eaabb69fda526b710b63badfcbff501cdee5c298f3"
+COPY scripts/production-overlay/kaizen-free-diagnosis-guide/patch-apk.cjs /tmp/kaizen-patch-apk.cjs
+RUN test "${BASE_IMAGE##*@}" = "sha256:d308cd76e3f1ff54552e28eaabb69fda526b710b63badfcbff501cdee5c298f3" \
+    && node /tmp/kaizen-patch-apk.cjs \
+    && rm /tmp/kaizen-patch-apk.cjs

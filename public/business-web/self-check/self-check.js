@@ -61,7 +61,25 @@
     return{answers:a,axes,toBe:{clarity,selected:toBe},bottlenecks,direction,directionStatus:status,confidence,facts,renderedConfirmedFactsValid,unknowns,showItManagementKaizen:a.Q01==='EXECUTIVE'&&(clarity===UNKNOWN||status==='TO_BE_CLARIFICATION')&&['MULTI_DEPARTMENT','COMPANY_WIDE'].includes(scope)&&Object.keys(axes).filter(problem).length>=3&&nonToolMajor>=2};
   }
   let state={screen:'start',index:0,answers:{}};const app=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function render(){if(state.screen==='start'){app.innerHTML=`<section class="panel start"><p class="eyebrow">BUSINESS SELF CHECK</p><h1>あなたの仕事の「これから」を整理してみませんか？</h1><p class="lead">今使っているツールの良し悪しを判定するセルフチェックではありません。</p><p class="lead">まず「本当はどんな仕事の状態にしたいか」を考え、現在との違いから、これからの改善の方向性を整理します。</p><div class="trust"><b>全15問｜すべて選択式｜登録不要</b><br>会社名やメールアドレスの入力は必要ありません。回答後、その場で結果を確認できます。</div><button class="btn" id="start">無料セルフチェックをはじめる</button></section>`;document.getElementById('start').onclick=()=>{state.screen='question';render()};return}if(state.screen==='result'){result();return}const q=Q[state.index],value=state.answers[q.id],chosen=q.multi?(value||[]):[value];app.innerHTML=`<section class="panel question"><div class="progress-top"><span>質問 ${state.index+1} / 15</span><span>${state.index+1} / 15</span></div><div class="progress"><i style="width:${(state.index+1)/15*100}%"></i></div><p class="eyebrow">QUESTION ${String(state.index+1).padStart(2,'0')}</p><h1>${esc(q.text)}</h1>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}${q.multi&&q.id==='Q02'?`<p class="count">${chosen.length} / 3 件選択中</p>`:''}<div class="options">${q.options.map(o=>`<button class="option ${chosen.includes(o.value)?'selected':''}" data-value="${esc(o.value)}">${esc(o.label)}</button>`).join('')}</div><div class="actions"><button class="btn secondary" id="back" ${state.index===0?'disabled':''}>戻る</button><button class="btn" id="next" ${!chosen.length?'disabled':''}>${state.index===14?'結果を見る':'次へ'}</button></div></section>`;app.querySelectorAll('.option').forEach(b=>b.onclick=()=>select(q,b.dataset.value));document.getElementById('back').onclick=()=>{state.index--;render()};document.getElementById('next').onclick=()=>{if(state.index===14)state.screen='result';else state.index++;render()};}
+  const guide = document.getElementById('diagnosis-guide');
+  const shell = document.getElementById('diagnosis-shell');
+  guide.querySelectorAll('[data-start-diagnosis]').forEach(button => {
+    button.addEventListener('click', () => {
+      state.screen='question';
+      render();
+      window.scrollTo(0, 0);
+      app.focus({ preventScroll: true });
+    });
+  });
+  function render(){if(state.screen==='start'){
+    app.innerHTML='';
+    shell.hidden=true;
+    guide.hidden=false;
+    return;
+  }
+  guide.hidden=true;
+  shell.hidden=false;
+  if(state.screen==='result'){result();return}const q=Q[state.index],value=state.answers[q.id],chosen=q.multi?(value||[]):[value];app.innerHTML=`<section class="panel question"><div class="progress-top"><span>質問 ${state.index+1} / 15</span><span>${state.index+1} / 15</span></div><div class="progress"><i style="width:${(state.index+1)/15*100}%"></i></div><p class="eyebrow">QUESTION ${String(state.index+1).padStart(2,'0')}</p><h1>${esc(q.text)}</h1>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}${q.multi&&q.id==='Q02'?`<p class="count">${chosen.length} / 3 件選択中</p>`:''}<div class="options">${q.options.map(o=>`<button class="option ${chosen.includes(o.value)?'selected':''}" data-value="${esc(o.value)}">${esc(o.label)}</button>`).join('')}</div><div class="actions"><button class="btn secondary" id="back" ${state.index===0?'disabled':''}>戻る</button><button class="btn" id="next" ${!chosen.length?'disabled':''}>${state.index===14?'結果を見る':'次へ'}</button></div></section>`;app.querySelectorAll('.option').forEach(b=>b.onclick=()=>select(q,b.dataset.value));document.getElementById('back').onclick=()=>{state.index--;render()};document.getElementById('next').onclick=()=>{if(state.index===14)state.screen='result';else state.index++;render()};}
   function select(q,v){v=v.match(/^\d+$/)?Number(v):v;if(q.multi){let x=[...(state.answers[q.id]||[])];if(v===UNKNOWN)x=x.includes(UNKNOWN)?[]:[UNKNOWN];else{x=x.filter(y=>y!==UNKNOWN);x=x.includes(v)?x.filter(y=>y!==v):[...x,v];if(q.multi!==true&&x.length>q.multi)x=x.slice(0,q.multi)}state.answers[q.id]=x}else state.answers[q.id]=v;render()}
   function roleText(x){return{EXECUTIVE:'会社として目指す業務の姿を整理することで、改善の優先順位が見えてくる可能性があります。個別のツールやシステムを検討する前に、「事業が成長したときに、どのような働き方・情報の流れ・判断の仕組みを実現したいか」を整理することが、次の一歩になりそうです。',MANAGER:'担当部門だけでなく、前後の業務とのつながりも整理することで、改善の優先順位が見えてくる可能性があります。',IT:'経営や業務部門と、目指す業務の姿を共有することで、改善の方向が見えてくる可能性があります。システム側だけで改善方法を決めるのではなく、実際に業務を行う方や管理者・経営者と「今後どう働ける状態にしたいか」を整理することで、必要な仕組みが見えやすくなりそうです。',OPERATOR:'日々感じている課題を、目指したい業務の姿とあわせて整理することで、改善の方向が見えてくる可能性があります。現場で感じている手間や使いにくさを起点に、管理者やIT担当者などと「本来どう仕事が進むとよいか」を整理してみることも一つの方法です。'}[x]||'関係する方と目指す業務の姿を整理することで、改善の方向が見えてくる可能性があります。'}
   function gapMeter(level){
@@ -93,7 +111,7 @@ ${r.showItManagementKaizen?`<section><h2>IT経営KAIZENという選択肢</h2><p
 <section class="consult"><h2>診断結果を引き継いで、無料相談する</h2><p>診断結果を引き継いで相談できるため、同じ回答内容を最初から入力し直す必要はありません。実際の業務を確認しながら、何を減らせるか、何を仕組みにできるか、どの方法が適しているかを整理します。</p><button class="btn" id="consult">診断結果を引き継いで、無料相談する</button><p class="phase-note">※診断結果は、このボタンから続けてお申し込みいただいた場合に引き継がれます。画面を閉じた場合や、後から別のページ・お問い合わせ窓口からお申し込みいただいた場合は、自動では引き継がれません。</p></section>
 <p><button class="btn secondary" id="restart">最初からやり直す</button></p>
 </article>`;
-    document.getElementById('restart').onclick=()=>{state={screen:'start',index:0,answers:{}};render()};
+    document.getElementById('restart').onclick=()=>{state={screen:'start',index:0,answers:{}};render();window.scrollTo(0, 0);guide.querySelector('[data-start-diagnosis]').focus({ preventScroll: true })};
   }
   document.addEventListener('click',e=>{if(e.target?.id!=='consult')return;e.preventDefault();e.stopImmediatePropagation();consultationForm(diagnose(state.answers));},true);
   function consultationForm(r){const snapshot={diagnosisDefinition:'business_web_self_check',diagnosisVersion:'1.0',logicVersion:'1.0',originalAnswers:r.answers,targetState:{clarity:r.toBe.clarity,selected:r.toBe.selected},sixAxisGaps:r.axes,confirmedFacts:r.facts,unknownItems:r.unknowns,bottlenecks:r.bottlenecks,direction:r.direction,directionStatus:r.directionStatus,confidence:r.confidence,renderedImprovementDirection:body[r.direction||r.directionStatus]},key=crypto.randomUUID();app.innerHTML=`<section class="panel application-panel">
