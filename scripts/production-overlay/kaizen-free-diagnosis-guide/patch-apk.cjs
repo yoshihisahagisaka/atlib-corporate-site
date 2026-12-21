@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 const crypto = require('node:crypto');
 
 const fixes = Object.freeze({
-  busybox: { from: '1.37.0-r31', to: '1.37.0-r32' },
+  busybox: { from: '1.37.0-r31', to: '1.37.0-r35' },
   openssl: { from: '3.5.9-r1', to: '3.5.10-r0' },
 });
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
