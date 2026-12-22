@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const crypto = require('node:crypto');
 
 const fixes = Object.freeze({
@@ -51,6 +51,35 @@ function verify(before, after, selected) {
     assert.deepEqual(after.get(name),selected.get(name)||item,'STOP: unexpected APK delta '+name);
   }
 }
+// Preserve every byte except the three observed exact OpenSSL world pins.
+function repinWorld(raw) {
+  const text=raw.toString('utf8');
+  assert.ok(Buffer.from(text,'utf8').equals(raw) && !text.includes('\0'),'STOP: unsupported APK world encoding');
+  const tokens=text.split(/(\s+)/);
+  for(const name of ['libcrypto3','libssl3','openssl']) {
+    const matches=tokens.map((token,i)=>({token,i})).filter(({token})=>token===name || /^[<>=~@]/.test(token.slice(name.length)) && token.startsWith(name));
+    assert.equal(matches.length,1,'STOP: expected one world constraint '+name);
+    assert.equal(matches[0].token,name+'='+fixes.openssl.from,'STOP: unexpected world pin '+name);
+    tokens[matches[0].i]=name+'='+fixes.openssl.to;
+  }
+  return Buffer.from(tokens.join(''),'utf8');
+}
+function verifySimulation(output,before,selected) {
+  // apk's numbered package actions must be precisely the expected upgrades.
+  const rows=output.split(/\r?\n/).filter(line=>/^\s*\(\d+\/\d+\)/.test(line));
+  assert.equal(rows.length,selected.size,'STOP: unexpected APK simulation action count');
+  const seen=new Set(), ordinals=new Set();
+  for(const row of rows) {
+    const m=/^\s*\((\d+)\/(\d+)\)\s+Upgrading\s+(\S+)\s+\((\S+)\s+->\s+(\S+)\)\s*$/.exec(row);
+    assert.ok(m,'STOP: unexpected APK simulation action '+row);
+    const [,ordinal,total,name,from,to]=m;
+    assert.ok(Number(total)===selected.size && Number(ordinal)>=1 && Number(ordinal)<=selected.size && !ordinals.has(ordinal),'STOP: unexpected APK simulation numbering');
+    assert.ok(selected.has(name) && !seen.has(name),'STOP: unexpected APK simulation package '+name);
+    assert.equal(from,before.get(name).version,'STOP: unexpected APK simulation preimage '+name);
+    assert.equal(to,selected.get(name).version,'STOP: unexpected APK simulation target '+name);
+    ordinals.add(ordinal); seen.add(name);
+  }
+}
 function selfTest() {
   const before=inventory('P:busybox\nV:1.37.0-r31\no:busybox\n\nP:busybox-binsh\nV:1.37.0-r31\no:busybox\n\nP:libcrypto3\nV:3.5.9-r1\no:openssl\n\nP:libssl3\nV:3.5.9-r1\no:openssl\n\nP:zlib\nV:1.4-r0\no:zlib\n');
   const selected=plan(before);
@@ -69,6 +98,20 @@ function selfTest() {
   assert.throws(()=>plan(wrong));
   assert.throws(()=>inventory('P:busybox\nV:1.37.0-r31\n'));
   console.log('CORPORATE_APK_SCOPE_FIXTURE=PASS (positive + 6 negative)');
+  const w=Buffer.from('busybox\nlibcrypto3=3.5.9-r1\nlibssl3=3.5.9-r1\nopenssl=3.5.9-r1\nzlib\n');
+  assert.deepEqual(repinWorld(w),Buffer.from('busybox\nlibcrypto3=3.5.10-r0\nlibssl3=3.5.10-r0\nopenssl=3.5.10-r0\nzlib\n'));
+  for (const badWorld of [
+    w.toString().replace('openssl=3.5.9-r1','openssl'),
+    w.toString().replace('openssl=3.5.9-r1','openssl=3.5.8-r0'),
+    w.toString()+'openssl=3.5.9-r1\n',
+    w.toString().replace('libssl3=3.5.9-r1\n','')
+  ]) assert.throws(()=>repinWorld(Buffer.from(badWorld)));
+  const sim=[...selected].map(([name,item],i)=>'('+(i+1)+'/'+selected.size+') Upgrading '+name+' ('+before.get(name).version+' -> '+item.version+')').join('\n');
+  verifySimulation(sim,before,selected);
+  assert.throws(()=>verifySimulation(sim.replace('Upgrading','Installing'),before,selected));
+  assert.throws(()=>verifySimulation(sim.replace('1.37.0-r35','1.37.0-r36'),before,selected));
+  assert.throws(()=>verifySimulation(sim+'\n(5/5) Installing other (1.0-r0)',before,selected));
+  console.log('CORPORATE_APK_WORLD_AND_PLAN_FIXTURE=PASS');
 }
 selfTest();
 if(process.argv[2]==='--self-test') process.exit(0);
@@ -79,21 +122,37 @@ assert.equal(process.arch,'x64','STOP: different architecture');
 const db='/lib/apk/db/installed';
 const before=inventory(fs.readFileSync(db,'utf8'));
 const selected=plan(before);
-const preserved=['/etc/apk/world','/etc/apk/repositories','/usr/local/bin/node'];
+const world='/etc/apk/world';
+const worldBefore=fs.readFileSync(world);
+const worldExpected=repinWorld(worldBefore);
+const preserved=['/etc/apk/repositories','/usr/local/bin/node'];
 const beforeHashes=new Map(preserved.map(p=>[p,sha(fs.readFileSync(p))]));
 const names=[...selected.keys()].sort();
+assert.deepEqual(names,['busybox','busybox-binsh','libcrypto3','libssl3','openssl','ssl_client'],'STOP: different APK package scope');
 console.log('CORPORATE_APK_PLAN',JSON.stringify(names.map(name=>({name,before:before.get(name),after:selected.get(name)}))));
 const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'kaizen-apk-'));
 try {
   // Use the approved distribution branch and Alpine signatures. No edge/mixed branches or untrusted keys.
   const repositories=path.join(temporary,'repositories');
   fs.writeFileSync(repositories,'https://dl-cdn.alpinelinux.org/alpine/v3.24/main\n',{mode:0o600});
-  const args=['--no-cache','--repositories-file',repositories,'upgrade','--preupgrade=no'];
-  execFileSync('apk',[...args,'--simulate',...names],{stdio:'inherit'});
+  // Only the three approved exact pins change, inside this disposable build stage.
+  fs.writeFileSync(world,worldExpected);
+  assert.deepEqual(fs.readFileSync(world),worldExpected,'STOP: unexpected world write');
+  const args=['--no-cache','--repositories-file',repositories,'upgrade','--preupgrade=no','--latest'];
+  const sim=spawnSync('apk',[...args,'--simulate',...names],{encoding:'utf8',env:{...process.env,LC_ALL:'C'}});
+  process.stdout.write(sim.stdout||'');
+  process.stderr.write(sim.stderr||'');
+  assert.ifError(sim.error);
+  assert.equal(sim.status,0,'STOP: APK simulation failed');
+  verifySimulation((sim.stdout||'')+'\n'+(sim.stderr||''),before,selected);
+  assert.deepEqual(fs.readFileSync(world),worldExpected,'STOP: world changed during simulation');
+  assert.deepEqual(inventory(fs.readFileSync(db,'utf8')),before,'STOP: installed APK database changed during simulation');
   // This is inside a disposable build stage; any extra/incorrect APK delta aborts the build.
   execFileSync('apk',[...args,...names],{stdio:'inherit'});
   const after=inventory(fs.readFileSync(db,'utf8'));
   verify(before,after,selected);
+  assert.deepEqual(fs.readFileSync(world),worldExpected,'STOP: unexpected world delta');
+  console.log('CORPORATE_APK_WORLD_SCOPE=PASS',JSON.stringify({before:sha(worldBefore),after:sha(worldExpected)}));
   for(const [p,hash] of beforeHashes) assert.equal(sha(fs.readFileSync(p)),hash,'STOP: unexpected world/repos/node delta '+p);
   console.log('CORPORATE_APK_SCOPE=PASS',JSON.stringify(names.map(name=>({name,...after.get(name)}))));
 } finally {
