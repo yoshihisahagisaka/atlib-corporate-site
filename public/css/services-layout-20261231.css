@@ -1,0 +1,80 @@
+/* Service catalogue refinement; the five original stylesheets remain intact. */
+.review-services {font-family:"Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif}
+.review-services .svc-hero-grid {padding-block:clamp(1.8rem,3vw,3rem)}
+.review-services .svc-hero h1 {font-size:clamp(1.95rem,3.1vw,3.05rem);line-height:1.45}
+.review-services .review-jump {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#dce4eb;border:1px solid #dce4eb;margin-top:1.3rem}
+.review-services .review-jump a {display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:1rem;color:var(--renewal-navy);font-size:.88rem;font-weight:700;background:#f5f8fa;text-decoration:none;line-height:1.45}
+.review-services .review-jump a:hover,.review-services .review-jump a:focus-visible {background:#e5eef5}
+.review-services .renewal-service-page {padding-top:0!important}
+.review-services .renewal-service-detail {align-items:start;gap:1.3rem 2rem;margin-top:1.25rem}
+.review-services .renewal-management-summary > .smr-photo {align-self:center}
+.review-services .review-management-support {grid-column:1/-1;margin:0;padding:1.1rem 0 0;border-top:1px solid #dbe4ec}
+.review-services .review-management-support>h3 {margin:0 0 .7rem;font-size:1.12rem;color:var(--renewal-navy)}
+.review-services .review-management-grid {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:1rem;align-items:stretch}
+.review-services .renewal-management-cycle {max-width:none;width:100%;margin:0;padding:1rem;background:#f4f8fb}
+.review-services .renewal-management-cycle figcaption {margin-bottom:.7rem}
+.review-services .renewal-cycle-step {padding-bottom:.65rem}
+.review-services .renewal-cycle-step strong {font-size:.9rem}
+.review-services .renewal-cycle-return {margin-top:.55rem}
+.review-services .renewal-management-services {margin:0;gap:.65rem}
+.review-services .renewal-management-services article {padding:.9rem;gap:.6rem}
+.review-services .renewal-management-services h3 {font-size:1rem;line-height:1.4;margin:0 0 .35rem}
+.review-services .renewal-management-services p {font-size:.82rem}
+.review-services .renewal-management-icon {width:2.3rem;height:2.3rem;flex-basis:2.3rem}
+.review-services .renewal-management-icon svg {width:1.25rem;height:1.25rem}
+.review-services .review-card-actions {grid-column:1/-1;padding:0;margin:0}
+.review-services .review-business-visual {display:grid;gap:.8rem;min-width:0}
+.review-services .review-business-visual .smr-photo img {aspect-ratio:16/7;object-fit:cover}
+.review-services .review-business-visual .renewal-flow {padding:1rem}
+.review-services .review-rate-note {margin:.7rem 0 0;padding:.6rem .75rem;background:#f1f5f8;border-left:3px solid #8297ab;color:#43566e;font-size:.84rem;line-height:1.65}
+.review-services .review-group-title {font-size:1.1rem;color:var(--renewal-navy);margin:1.3rem 0 .65rem;line-height:1.5}
+.review-services .renewal-security-grid,.review-services .renewal-security-catalog {margin:0;gap:1rem}
+.review-services .smr-diagnostic {padding:1.1rem 1.4rem;gap:.55rem}
+.review-services .smr-logo {width:min(100%,245px);margin:0;align-self:flex-start}
+.review-services .smr-diagnostic h3 {font-size:1rem}
+.review-services .smr-diagnostic .smr-catch {font-size:1.15rem}
+.review-services .review-free {font-size:1.3rem;font-weight:800;color:#087846!important}
+.review-services .renewal-security-catalog article {display:flex;flex-direction:column;gap:.65rem;padding:1.25rem;min-width:0;border-top:3px solid #235f54}
+.review-services .renewal-security-catalog h3 {margin:0;font-size:1.14rem;color:var(--renewal-navy)}
+.review-services .renewal-security-catalog p {font-size:.875rem}
+.review-services .review-price {display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;color:var(--renewal-navy);line-height:1.25;font-variant-numeric:tabular-nums}
+.review-services .review-price strong {font-size:clamp(1.65rem,2.5vw,2.25rem);letter-spacing:-.03em}
+.review-services .review-price small {font-size:.55em;font-weight:700;letter-spacing:0}
+.review-services .review-price span {font-size:.78rem;color:#536882}
+.review-services .review-fees {margin:0;border-top:1px solid #dce4eb;font-size:.8rem;color:#40536a}
+.review-services .review-fees div {display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid #e5eaf0}
+.review-services .review-fees dd {margin:0;white-space:nowrap;font-weight:700}
+.review-services .review-example {margin-top:auto!important;background:#f2f7f5;padding:.65rem;color:#235f54!important;font-size:.77rem!important}
+.review-services .review-footnote {font-size:.76rem;margin:.65rem 0 0;color:#536882}
+.review-services .review-consulting-wrap .smr-consulting {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:1.5rem;margin:0;padding:1.3rem 1.5rem}
+.review-services .review-consulting-wrap .smr-security-visual {margin:0;max-width:none}
+.review-services .review-consulting-copy h3 {margin:0 0 .5rem}
+.review-services .review-consulting-copy .smr-security-lead {font-size:1.1rem}
+.review-services .review-support-tags {display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}
+.review-services .review-support-tags span {font-size:.75rem;font-weight:700;padding:.35rem .5rem;background:#edf4f1;color:#235f54}
+.review-services .review-casual-price {background:#f1f6f3;border-left:4px solid #168477;padding:.85rem 1rem;margin:.75rem 0}
+.review-services .review-casual-price>span {font-size:.82rem;font-weight:700;color:#235f54}
+.review-services .review-casual-price p {font-size:.8rem;margin:.25rem 0}
+.review-services .review-casual-price .review-price {margin:.2rem 0 .4rem}
+.review-services .review-final-links {display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem;margin-top:.75rem}
+.review-services .review-final-links a {background:transparent;color:var(--renewal-navy);border:1px solid #aabac9;font-size:.86rem}
+.review-services .review-final-links a:hover {background:#e6edf3}
+.review-services [id] {scroll-margin-top:105px}
+@media(max-width:900px){
+ .review-services .review-management-grid{grid-template-columns:1fr}
+ .review-services .renewal-management-services{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .review-services .renewal-security-catalog{grid-template-columns:1fr 1fr}
+ .review-services .renewal-security-catalog article:last-child{grid-column:1/-1}
+ .review-services .review-consulting-wrap .smr-consulting{grid-template-columns:1fr}
+}
+@media(max-width:767px){
+ .review-services .review-jump{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.7rem}
+ .review-services .review-jump a{padding:.7rem;font-size:.78rem}
+ .review-services .renewal-service-detail{padding:1.1rem;gap:.8rem;margin-top:.9rem}
+ .review-services .renewal-management-services{grid-template-columns:1fr}
+ .review-services .renewal-security-catalog{grid-template-columns:1fr}
+ .review-services .review-management-support{padding-top:.8rem}
+ .review-services .review-consulting-wrap .smr-consulting{padding:1rem}
+ .review-services .review-business-visual .renewal-flow{padding:.85rem}
+ .review-services .review-price strong{font-size:1.95rem}
+}
