@@ -68,7 +68,7 @@ test('approved v4 separates the editorial home from the detailed service catalog
   assert.match(services, /業務理解・要件設計・開発/u);
   assert.match(services, /renewal-advisory-options/u);
   assert.match(services, /月額相談/u);
-  assert.match(services, /必要なときに別途依頼/u);
+  assert.match(services, /有償オプション/u);
   assert.match(services, /id="link5"/u);
   assert.doesNotMatch(home, /renewal-flow|renewal-advisory-options|renewal-diagnostic-visual/u);
   for (const html of [home, services]) assert.doesNotMatch(html, /KAIZENとは独立したサービス|従来の常駐型情シスアウトソーシングではなく|公開済みの3つの無料診断/u);
@@ -130,8 +130,9 @@ test('human review v2 logo, copy removals and IT management explainer are exact'
     assert.doesNotMatch(html, /無料診断からのご利用をおすすめ|全社員向けヘルプデスク、継続管理、無制限の実作業/u);
   }
   assert.doesNotMatch(home, /BUILDは運用開始に必要な初期整備/u);
-  assert.match(services, /id="management-explainer-title">IT経営KAIZENとは/u);
-  assert.match(services, /考えることから、実行すること。<br>そして、改善を続けること。/u);
+  assert.match(services, /id="management-explainer-title">支援内容/u);
+  assert.doesNotMatch(services, /IT経営KAIZENとは/u);
+  assert.match(services, /経営が目指す未来から、ITのあり方を考える。/u);
   for (const value of ['設計Assessment', '実行支援', '運用支援', '継続KAIZEN']) assert.match(services, new RegExp(value, 'u'));
   for (const id of ['it-projects', 'it-bpo']) assert.match(services, new RegExp(`id="${id}"`, 'u'));
   assert.doesNotMatch(services, /IT経営KAIZENの実行・運用支援/u);
@@ -153,4 +154,24 @@ test('R3 editorial headings, diagram and section boundaries are structurally iso
   assert.match(css, /\.renewal-brand-heading \{ display: block;/u);
   assert.match(css, /\.services-page main > \.renewal-security \{ background: #f4f8f7; border-top:/u);
   assert.match(css, /\.services-page main > \.workflow-section#link5 \{ margin: 0;/u);
+});
+
+test('approved catalogue pricing and guide request list retain anchors and SEO data', () => {
+  const services = read('services/index.html');
+  const guide = read('guide/index.html');
+  for (const fee of ['5,000<small>円','1,500<small>円','30,000<small>円']) assert.ok(services.includes(fee));
+  for (const page of [services, guide]) {
+    assert.doesNotMatch(page, /<style(?:\s|>)/u);
+    assert.match(page, /<script type="application\/ld\+json">/u);
+  }
+  assert.match(services, /href="\/css\/services-layout-20261231.css"/u);
+  assert.match(guide, /href="\/css\/guide-layout-20261231.css"/u);
+  assert.equal([...guide.matchAll(/class="sg-task"/gu)].length, 31);
+  const ld = JSON.parse(guide.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/u)[1]);
+  const items = ld['@graph'].find(item => item['@type'] === 'ItemList').itemListElement;
+  assert.equal(items.length, 31);
+  assert.deepEqual(items.map(item => item.position), Array.from({length: 31}, (_, i) => i+1));
+  const groups = [...guide.matchAll(/<h4[^>]+id="sg-security-(diagnosis|protection|management)"/gu)].map(x => x[1]);
+  assert.deepEqual(groups, ['diagnosis','protection','management']);
+  for (const link of guide.matchAll(/href="\/services\/#([^"]+)"/gu)) assert.ok(services.includes('id="' + link[1] + '"'), link[1]);
 });

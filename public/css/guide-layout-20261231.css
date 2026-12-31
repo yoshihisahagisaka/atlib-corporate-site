@@ -1,0 +1,54 @@
+/* Guide-only layout refinement. Original common styles retained. */
+.sg-page.guide-review {font-family:"Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif}
+.sg-page.guide-review .sg-main .sg-section {padding-block:clamp(1.8rem,3.5vw,3.1rem)}
+.sg-page.guide-review .sg-main .sg-group {display:grid;grid-template-columns:minmax(0, .82fr) minmax(0,2fr);gap:clamp(1.25rem,3vw,2.5rem);margin-top:1.2rem;padding:clamp(1rem,2.5vw,1.65rem);align-items:start;border-radius:8px;box-shadow:none}
+.sg-page.guide-review .sg-review-category {min-width:0}
+.sg-page.guide-review .sg-review-category h3 {margin:0 0 .75rem;font-size:clamp(1.05rem,1.65vw,1.3rem);line-height:1.45}
+.sg-page.guide-review .sg-review-category h3 .sg38-icon {width:26px;height:26px}
+.sg-page.guide-review .sg-review-photo {margin:0;border-radius:7px;overflow:hidden;background:#edf4f2}
+.sg-page.guide-review .sg-review-photo img {width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.sg-page.guide-review .sg-review-list {min-width:0}
+.sg-page.guide-review .sg-group ul {display:block;background:transparent;border:0;list-style:none;padding:0;margin:0;min-width:0}
+.sg-page.guide-review .sg-group li {border:0;border-bottom:1px solid #e0e9e7;border-radius:0;background:transparent}
+.sg-page.guide-review .sg-group li:first-child {border-top:1px solid #e0e9e7}
+.sg-page.guide-review .sg-group li a {display:grid;grid-template-columns:minmax(0,1fr) 1.25rem;align-items:center;gap:.14rem .65rem;padding:.68rem .45rem;min-height:55px;height:auto;border-radius:3px}
+.sg-page.guide-review .sg-task {font-size:.94rem;line-height:1.5;grid-column:1}
+.sg-page.guide-review .sg-target {font-size:.78rem;line-height:1.5;color:#326b60;background:none;padding:0;border-radius:0;grid-column:1;font-weight:600}
+.sg-page.guide-review .sg-arrow {grid-column:2;grid-row:1/3;align-self:center;text-align:center;color:#a95108;font-size:1.1rem}
+.sg-page.guide-review .sg-group li a:hover {background:#edf5f2}
+.sg-page.guide-review .sg-review-sublists {display:grid;gap:1rem;min-width:0}
+.sg-page.guide-review .sg-review-subgroup {min-width:0}
+.sg-page.guide-review .sg-review-subgroup h4 {display:flex;align-items:center;gap:.5rem;font-size:1rem;line-height:1.5;color:#235f54;font-weight:800;margin:0 0 .35rem;padding:.5rem .7rem;background:#eef5f2;border-left:3px solid #2dbe9d}
+.sg-page.guide-review .sg-review-subgroup:nth-child(2) h4 {border-left-color:#f28c38}
+.sg-page.guide-review .sg-review-subgroup h4 .sg38-icon {width:22px;height:22px}
+.sg-page.guide-review .sg-review-security-jump {display:grid;gap:.35rem;margin:.8rem 0 0}
+.sg-page.guide-review .sg-review-security-jump a {display:flex;align-items:center;justify-content:space-between;color:#235f54;text-decoration:none;font-size:.83rem;font-weight:700;padding:.55rem .65rem;border:1px solid #dbe5e5;background:#f6faf8;border-radius:5px}
+.sg-page.guide-review .sg-review-security-jump a:hover {background:#e7f3ef}
+.sg-page.guide-review .sg-review-subgroup h4[id] {scroll-margin-top:7rem}
+.sg-page.guide-review .sg38-service-grid {gap:.75rem;margin:1rem 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sg-page.guide-review .sg38-service {padding:.9rem 1rem;border-radius:7px;box-shadow:none;background:#fff}
+.sg-page.guide-review .sg38-service-mark {height:40px;margin:0 0 .45rem}
+.sg-page.guide-review .sg38-service-art {width:40px;height:40px;padding:8px;border-radius:7px}
+.sg-page.guide-review .sg38-service-logo {max-height:40px;max-width:150px}
+.sg-page.guide-review .sg38-service h3 {font-size:1.05rem}
+.sg-page.guide-review .sg38-service p {font-size:.83rem;line-height:1.6;margin:.4rem 0 .65rem}
+.sg-page.guide-review .sg38-service-link {min-height:36px;padding:.45rem .6rem;font-size:.82rem}
+.sg-page.guide-review .sg38-flow {gap:.8rem;margin:1rem 0 0}
+.sg-page.guide-review .sg38-flow li {padding:.9rem;gap:.65rem}
+.sg-page.guide-review .sg38-flow .sg38-icon {width:28px;height:28px}
+.sg-page.guide-review .sg38-flow li:not(:last-child)::after {right:-.78rem}
+.sg-page.guide-review .sg38-final-grid {grid-template-columns:1fr;gap:.8rem;background:#235f54}
+.sg-page.guide-review .sg38-final-copy {max-width:780px}
+@media(max-width:1000px){.sg-page.guide-review .sg38-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+ .sg-page.guide-review .sg-main .sg-group{grid-template-columns:1fr;gap:.85rem;padding:.9rem;margin-top:.9rem}
+ .sg-page.guide-review .sg-review-category h3{font-size:1.1rem;margin-bottom:.55rem}
+ .sg-page.guide-review .sg-review-photo img{aspect-ratio:16/6;object-fit:cover}
+ .sg-page.guide-review .sg-review-security-jump{grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+ .sg-page.guide-review .sg-review-security-jump a{padding:.4rem;font-size:.73rem;gap:.15rem}
+ .sg-page.guide-review .sg-group li a{padding:.65rem .25rem}
+ .sg-page.guide-review .sg-task{font-size:.91rem}
+ .sg-page.guide-review .sg-target{font-size:.76rem}
+ .sg-page.guide-review .sg38-service-grid{grid-template-columns:1fr}
+ .sg-page.guide-review .sg38-flow li:not(:last-child)::after{display:none}
+}
