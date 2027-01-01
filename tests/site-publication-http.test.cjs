@@ -162,20 +162,22 @@ test('HTTP preview / publication / recruit routing, with no mail sent', async ()
     assert.equal(recruit.headers.get('x-frame-options'), null);
     assert.doesNotMatch(recruitHtml, /ITで、企業に自由を。<\/title>/u);
     assert.match(recruitHtml, /https:\/\/note\.com\/atlib/u);
-    assert.match(recruitHtml, /images\/workstyle\/atlib_note_banner_final\.png/u);
-    assert.match(recruitHtml, /href="\/images\/favicon\.png\?v=20261118"/u);
+    assert.match(recruitHtml, /class="note-feature"/u);
+    assert.match(recruitHtml, /href="\.\/images\/favicon\.png\?v=20261118"/u);
+    assert.match(recruitHtml, /href="https:\/\/jp\.indeed\.com\/viewjob\?jk=e7592cdea7a7172f"/u);
+    assert.match(recruitHtml, /href="https:\/\/jp\.indeed\.com\/viewjob\?jk=4ad7fa0e5f35888c"/u);
+    assert.doesNotMatch(recruitHtml, /<form\b|action="confirm\.php"/u);
+    assert.match(recruitHtml, /<meta property="og:image" content="https:\/\/recruit\.atlib\.jp\/images\/ogp-recruit-20261223\.jpg">/u);
 
     for (const host of ['recruit.atlib.jp', 'www.recruit.atlib.jp']) {
       const form = await request('/entry/', host);
       const html = await form.text();
-      assert.equal(form.status, 200, `recruitment entry form missing on ${host}`);
-      assert.match(html, /<form id="entryForm" action="confirm\.php" method="POST">/u);
-      assert.match(html, /name="privacy_consent" value="1" required/u);
-      assert.match(html, /href="\/images\/favicon\.png\?v=20261118"/u);
-      for (const key of ['name', 'kana', 'birthday', 'address', 'email', 'phone', 'history']) {
-        assert.match(html, new RegExp(`name="${key}"`, 'u'));
-      }
-      assert.doesNotMatch(html, /href="\/entry\/"[^>]*>採用エントリーフォームへ/u);
+      assert.equal(form.status, 200, `recruitment entry redirect page missing on ${host}`);
+      // Current recruitment uses Indeed; the old entry page redirects to the job choices.
+      assert.match(html, /<meta name="robots" content="noindex,follow">/u);
+      assert.match(html, /<meta http-equiv="refresh" content="0; url=\.\.\/#recruit">/u);
+      assert.match(html, /href="\.\.\/#recruit"/u);
+      assert.doesNotMatch(html, /<form\b|id="entryForm"|action="confirm\.php"/u);
       const thanks = await request('/entry/thanks.html', host);
       assert.equal(thanks.status, 200);
     }
@@ -216,7 +218,6 @@ test('HTTP preview / publication / recruit routing, with no mail sent', async ()
     for (const legacyPath of [
       '/business-web/', '/business-web/self-check/',
       '/business-web/self-check/self-check.js', '/joshisu-kaizen/',
-      '/web-development-partner/', '/infravision-partner/',
       '/privacy-policy/', '/customer-harassment-policy/',
       '/thanks.html',
     ]) {
@@ -224,6 +225,12 @@ test('HTTP preview / publication / recruit routing, with no mail sent', async ()
       assert.equal(legacy.status, 200, `existing public path must survive: ${legacyPath}`);
       assert.equal(legacy.headers.get('content-security-policy'), null);
       assert.equal(legacy.headers.get('x-frame-options'), null);
+    }
+
+    // The two unpublished partner LPs were explicitly retained as 404.
+    for (const unpublished of ['/web-development-partner/', '/infravision-partner/']) {
+      const response = await request(unpublished, 'www.atlib.jp');
+      assert.equal(response.status, 404, `${unpublished} must stay unpublished`);
     }
   } finally {
     child.kill('SIGTERM');

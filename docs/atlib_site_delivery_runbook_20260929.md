@@ -251,3 +251,9 @@ Apache / DNS / Load Balancerの構成変更時は、本RunbookとGit履歴を確
 - IT経営KAIZEN v44は[既存private staging契約](it-management-kaizen-service-host-release-20261123.md)を維持。Git public/it-management-kaizen/index.html は private staging入力。旧WWWの実測blob 23d60be681177d3f848be14d3e6e2b18400ab470 は旧main f90e812406eb2b799b2366dd5396c0007afd06ff と PR74 a7c14308a01da253d4842266ed3d9f94ac0bcb29 の既存Git blobに完全一致。専用ホストの資産4件がWWW publicにないことは意図した隔離であり、消去・WWWへの配備は禁止。dist/service-content/it-management-kaizen が配信先。
 - Gitソースと完成imageの物理配置・改行・開発用scripts違いを区別する。mainの全体Dockerfileをそのまま本番へ再配備することは禁止。今後は稼働digestを起点とした承認済みoverlayのみ、現行公開境界・固定Security Gateを維持する。
 - この追記はソース統合候補の記録。現行の抽出済みdistとの局所コンパイル照合と既存回帰の結果をPRに登録してからmain統合する。新コンテナBuild、Scan、Deploy、Traffic、IAM/Secret/DNS変更は行わない。
+
+### Source gate 差分の判定（候補、2027-01-01）
+
+- Owner local TypeScript emit と private staging は成功。抽出済み dist 36件と生成 dist 36件のうち34件が完全一致、欠落・追加なし。差分は `middleware/sitePublication.js.map` と `server.js.map` の2件のみ。各対応する実行JSを含む全非mapファイルは完全一致。PR79の既存契約は稼働イメージへの検証済みJSブロックのoverlayであり、古いデバッグ用source mapのmapping差分を実行コード差分と区別する。非map一致およびmapの実ファイル対応を再確認し、map差分は記録して残す（全36件のバイト一致とは表現しない）。
+- `site-publication-http.test.cjs` の旧noteバナー・旧応募フォームの期待値は、PR65以降の採用リニューアル・PR86公開済みOGP・Indeed応募導線に合わせる。PR73で非公開と確認したパートナーLPは404を期待。旧APIの署名なし送信拒否・同意境界、SECU:MIE・他Host境界の検査を維持。公開HTML/実行コードの修正は行わない。
+- 実行ログ `/tmp/corporate-pr88-src.8R6LLx` の成功済みコンパイル、依存関係・生成物とテスト証跡を再利用し、差分は既存HTTPテストとmap対応のみ再評価する。未確認のテスト結果をPASSとしない。最終受入はPR #88に記録する。
