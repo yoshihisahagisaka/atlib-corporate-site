@@ -239,3 +239,15 @@ Corporate Webの共通HTTPセキュリティ設定をLPごとに再実装しな�
 `Permissions-Policy` により現在 `camera`、`microphone`、`geolocation` を無効化している。将来これらのブラウザ機能を必要とするWeb機能を公開する場合は、共通ポリシーを事前に再評価する。
 
 Apache / DNS / Load Balancerの構成変更時は、本RunbookとGit履歴を確認してから作業する。
+
+
+## 2027-01-01 main と稼働イメージの統合（source reconciliation）
+
+本番参照点: corporate-site-pr87-8ab50ca6 / sha256:8ab50ca693c39658504a5db5c41812b53c9b678d9029bbb7baa5f05418831199 (Owner確認、100%、Security Gate PASS)。[PR87本番受入](https://github.com/yoshihisahagisaka/atlib-corporate-site/pull/87#issuecomment-8275007705) と [整合確認](https://github.com/yoshihisahagisaka/atlib-corporate-site/pull/87#issuecomment-8275701728) を参照。
+
+- PR87固定HEAD 2fe186d0ed44d33e01b0dad6e50180696f615d25 の系統を基に、[PR67本番PASS](https://github.com/yoshihisahagisaka/atlib-corporate-site/pull/67#issuecomment-7031958754) の固定source 214450dd5edfb136338e7c1166628f70d0645dc5 から欠けていたSECU:MIE暫定ページ3ファイル（実測blob一致）、受付・Slack通知コードと回帰テストを統合候補に復元する。PR75 signed mirrorなど未公開の別レーンは含めない。古いAlpine edgeのDockerfileは取り込まない。
+- PR84の業務KAIZEN入口3ファイルは実測image blobとGit blobのCRLF変換後一致を確認。GitはLF正本、配信差分は実際のpreimageを基準にする。
+- package.json は稼働イメージがPR67旧版、Gitが後続のテスト用scripts追加版。dependencies/devDependencies/overridesその他は同一、package-lock.json は実測差分なし。Gitのテスト登録を維持する。
+- IT経営KAIZEN v44は[既存private staging契約](it-management-kaizen-service-host-release-20261123.md)を維持。Git public/it-management-kaizen/index.html は private staging入力。旧WWWの実測blob 23d60be681177d3f848be14d3e6e2b18400ab470 は旧main f90e812406eb2b799b2366dd5396c0007afd06ff と PR74 a7c14308a01da253d4842266ed3d9f94ac0bcb29 の既存Git blobに完全一致。専用ホストの資産4件がWWW publicにないことは意図した隔離であり、消去・WWWへの配備は禁止。dist/service-content/it-management-kaizen が配信先。
+- Gitソースと完成imageの物理配置・改行・開発用scripts違いを区別する。mainの全体Dockerfileをそのまま本番へ再配備することは禁止。今後は稼働digestを起点とした承認済みoverlayのみ、現行公開境界・固定Security Gateを維持する。
+- この追記はソース統合候補の記録。現行の抽出済みdistとの局所コンパイル照合と既存回帰の結果をPRに登録してからmain統合する。新コンテナBuild、Scan、Deploy、Traffic、IAM/Secret/DNS変更は行わない。
